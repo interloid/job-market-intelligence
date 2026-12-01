@@ -1,0 +1,23 @@
+name: jmi-platform
+
+deployments:
+
+  - name: remoteok-ingestion
+    entrypoint: app/pipelines/remoteok_flow.py:remoteok_ingestion_flow
+    parameters:
+      source_id: "01a1a5e6-6279-74fa-8489-0a4d5d7ec749"
+    work_pool:
+      name: adi-process-pool
+      work_queue_name: default
+    schedules:
+      - interval: 21600
+
+  - name: himalayas-ingestion
+    entrypoint: app/pipelines/himalayas_flow.py:himalayas_ingestion_flow
+    parameters:
+      source_id: "01a212b1-841a-755c-835f-b54d53ccaaae"
+    work_pool:
+      name: adi-process-pool
+      work_queue_name: default
+    schedules:
+      - interval: 21600

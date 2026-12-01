@@ -1,7 +1,7 @@
-import httpx
 import logging
+from typing import Any
 
-from bs4 import BeautifulSoup
+import httpx
 from defusedxml import ElementTree as ET
 from defusedxml.common import DefusedXmlException
 
@@ -10,13 +10,11 @@ logger = logging.getLogger(__name__)
 
 class HimalayasAdapter:
     @staticmethod
-    async def fetch_rss_feed_records():
+    async def fetch_rss_feed_records(base_url: str):
 
         try:
-            url = "https://himalayas.app/jobs/rss"
-
             async with httpx.AsyncClient() as client:
-                response = await client.get(url, timeout=30.0)
+                response = await client.get(base_url, timeout=30.0)
 
                 response.raise_for_status()
                 http_status = response.status_code
@@ -60,43 +58,55 @@ class HimalayasAdapter:
         if root.tag != "rss" or channel is None:
             raise ValueError("Invalid RSS feed structure")
 
-        return channel.findall("item")
+        last_build_date = channel.findtext("lastBuildDate")
+
+        return channel.findall("item"), last_build_date
 
     @staticmethod
     def convert_item_to_dict(item) -> dict:
 
-        job_data = {}
+        job_data: dict[str, Any] = {}
+
+        field_mapping = {
+            "companyName": "company_name",
+            "category": "categories",
+        }
+
+        list_fields = {
+            "category",
+            "locationRestrictions",
+            "timezoneRestrictions",
+            "parentCategories",
+        }
 
         for element in item:
+            tag_name = element.tag.split("}")[-1]
+
             value = (
                 element.text.strip() if element.text and element.text.strip() else None
             )
 
-            if element.tag in {
-                "description",
-                "{http://purl.org/rss/1.0/modules/content/}encoded",
-            }:
-                value = HimalayasAdapter.clean_html_content(value)
-
-            if element.attrib:
+            if element.attrib and tag_name != "guid" and tag_name not in list_fields:
                 value = {"text": value, "attributes": element.attrib}
 
-            if element.tag in job_data:
-                if not isinstance(job_data[element.tag], list):
-                    job_data[element.tag] = [job_data[element.tag]]
+            field_name = field_mapping.get(tag_name, tag_name)
 
-                job_data[element.tag].append(value)
+            if field_name in job_data:
+                if field_name == "guid":
+                    continue
+
+                if field_name in list_fields and value is None:
+                    continue
+
+                if not isinstance(job_data[field_name], list):
+                    job_data[field_name] = [job_data[field_name]]
+
+                job_data[field_name].append(value)
 
             else:
-                job_data[element.tag] = value
+                if field_name in list_fields:
+                    job_data[field_name] = [value] if value is not None else None
+                else:
+                    job_data[field_name] = value
 
         return job_data
-
-    @staticmethod
-    def clean_html_content(html_content: str | None) -> str | None:
-        if not html_content:
-            return None
-
-        soup = BeautifulSoup(html_content, "html.parser")
-
-        return soup.get_text(separator=" ", strip=True)
