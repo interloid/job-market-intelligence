@@ -37,6 +37,32 @@ class Settings(BaseSettings):
     AWS_REGION: str
     S3_BUCKET_NAME: str
 
+    PREFECT_UI_API_URL: str
+
+    KEYCLOAK_BASE_URL: str = "https://auth.fieldops.shop"
+    KEYCLOAK_REALM: str = "adi"
+    KEYCLOAK_AUDIENCE: str = "adi-api"
+    KEYCLOAK_ALGORITHM: Literal["RS256"] = "RS256"
+
+    KEYCLOAK_CLIENT_ID: str
+    keycloak_token_url: str
+    KEYCLOAK_LOGOUT_URL: str
+
+    ACCESS_TOKEN_MAX_AGE: int = 300
+    REFRESH_COOKIE_NAME: str = "adi_refresh_token"
+    ACCESS_COOKIE_NAME: str = "adi_access_token"
+
+    ACCESS_COOKIE_PATH: str = "/api/v1"
+    REFRESH_COOKIE_PATH: str = "/api/v1/auth"
+
+    @property
+    def keycloak_issuer(self) -> str:
+        return f"{self.KEYCLOAK_BASE_URL.rstrip('/')}/realms/{self.KEYCLOAK_REALM}"
+
+    @property
+    def keycloak_jwks_url(self) -> str:
+        return f"{self.keycloak_issuer}/protocol/openid-connect/certs"
+
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
