@@ -1,7 +1,7 @@
 services:
 
   api:
-    image: atnaveen/job-market-intelligence:1.0.0
+    image: atnaveen/job-market-intelligence:1.0.3
     container_name: job-market-intelligence-api
     restart: unless-stopped
     env_file:
@@ -30,6 +30,28 @@ services:
       - upgrade
       - -y
 
+  keycloak:
+    image: quay.io/keycloak/keycloak:26.4
+    container_name: adi-keycloak
+    restart: unless-stopped
+    command:
+      - start
+    environment:
+      KC_DB: postgres
+      KC_DB_SCHEMA: keycloak
+      KC_DB_URL: ${KEYCLOAK_DB_URL}
+      KC_DB_USERNAME: ${KEYCLOAK_DB_USERNAME}
+      KC_DB_PASSWORD: ${KEYCLOAK_DB_PASSWORD}
+
+      KC_BOOTSTRAP_ADMIN_USERNAME: ${KEYCLOAK_ADMIN}
+      KC_BOOTSTRAP_ADMIN_PASSWORD: ${KEYCLOAK_ADMIN_PASSWORD}
+
+      KC_HTTP_ENABLED: "true"
+      KC_PROXY_HEADERS: xforwarded
+      KC_HOSTNAME: https://auth.fieldops.shop
+    ports:
+      - "127.0.0.1:8081:8080"
+
   prefect-server:
     image: prefecthq/prefect:3.8-python3.12
     container_name: jmip-prefect-server
@@ -42,13 +64,14 @@ services:
       - 0.0.0.0
       - --no-services
     environment:
+      PREFECT_SERVER_API_AUTH_STRING: ${PREFECT_SERVER_API_AUTH_STRING}
       PREFECT_SERVER_DATABASE_CONNECTION_URL: ${PREFECT_DATABASE_URL}
       PREFECT_SERVER_DATABASE_MIGRATE_ON_START: "false"
       PREFECT_UI_API_URL: ${PREFECT_UI_API_URL}
       PREFECT_SERVER_DATABASE_SQLALCHEMY_POOL_SIZE: "2"
       PREFECT_SERVER_DATABASE_SQLALCHEMY_MAX_OVERFLOW: "0"
     ports:
-      - "4200:4200"
+      - "127.0.0.1:4200:4200"
     healthcheck:
       test:
         - CMD
@@ -79,7 +102,7 @@ services:
         condition: service_healthy
 
   prefect-worker:
-    image: atnaveen/job-market-intelligence:1.0.0
+    image: atnaveen/job-market-intelligence:1.0.3
     container_name: adi-prefect-worker
     restart: unless-stopped
     env_file:
