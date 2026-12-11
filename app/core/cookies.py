@@ -7,7 +7,7 @@ def _get_cookie_options() -> dict:
 
     return {
         "httponly": True,
-        "secure": False,
+        "secure": True,
         "samesite": "lax",
     }
 

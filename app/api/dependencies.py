@@ -6,7 +6,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from app.core.config import get_settings
 from app.core.security import JWKSClient
 from app.db.database import get_db
-
 from app.exceptions.custom_exception import UnauthorizedException
 from app.repositories import JobRepository
 from app.services.auth_service import auth_service

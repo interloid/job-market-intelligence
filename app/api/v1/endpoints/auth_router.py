@@ -2,10 +2,9 @@ import logging
 import secrets
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException, Query, Response, status
+from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
 from fastapi.responses import RedirectResponse
 
-from app.api.dependencies import require_roles
 from app.core.config import get_settings
 from app.core.cookies import clear_auth_cookies, set_auth_cookies
 from app.services.auth_service import auth_service
@@ -15,7 +14,6 @@ logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/auth", tags=["Authentication"])
 
 settings = get_settings()
-
 
 
 @router.get("/login")
@@ -37,7 +35,7 @@ async def login():
         value=state,
         max_age=3600,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         path=settings.API_V1_PREFIX,
     )
@@ -47,7 +45,7 @@ async def login():
         value=code_verifier,
         max_age=300,
         httponly=True,
-        secure=False,
+        secure=True,
         samesite="lax",
         path=settings.API_V1_PREFIX,
     )
@@ -60,15 +58,19 @@ async def callback(
     code: str | None = Query(default=None),
     state: str | None = Query(default=None),
     error: str | None = Query(default=None),
-    adi_oauth_state: Annotated[str | None, Cookie(alias=settings.OAUTH_STATE_COOKIE)] = None,
-    adi_pkce_verifier: Annotated[str | None, Cookie(alias=settings.PKCE_VERIFIER_COOKIE)] = None,
+    adi_oauth_state: Annotated[
+        str | None, Cookie(alias=settings.OAUTH_STATE_COOKIE)
+    ] = None,
+    adi_pkce_verifier: Annotated[
+        str | None, Cookie(alias=settings.PKCE_VERIFIER_COOKIE)
+    ] = None,
 ):
 
     logger.info("OAuth callback started")
 
-    logger.info("Authorization code received: %s",bool(code))
+    logger.info("Authorization code received: %s", bool(code))
 
-    logger.info("OAuth state received: %s",bool(state))
+    logger.info("OAuth state received: %s", bool(state))
 
     if error:
         raise HTTPException(
@@ -175,14 +177,3 @@ async def get_me(
         )
 
     return {"user": user_claims}
-
-
-@router.get("/admin-test")
-async def admin_test(
-    current_user: Annotated[dict, Depends(require_roles("admin"))],
-):
-    return {
-        "message": "Admin access granted",
-        "username": current_user.get("preferred_username"),
-        "roles": current_user.get("realm_access", {}).get("roles", []),
-    }

@@ -16,6 +16,7 @@ class BadRequestException(AppException):
             details=details,
         )
 
+
 class UnauthorizedException(AppException):
     def __init__(
         self,

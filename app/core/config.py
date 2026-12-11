@@ -52,7 +52,7 @@ class Settings(BaseSettings):
     ACCESS_TOKEN_MAX_AGE: int = 300
     REFRESH_COOKIE_NAME: str = "adi_refresh_token"
     ACCESS_COOKIE_NAME: str = "adi_access_token"
-    
+
     OAUTH_STATE_COOKIE: str = "adi_oauth_state"
     PKCE_VERIFIER_COOKIE: str = "adi_pkce_verifier"
 
