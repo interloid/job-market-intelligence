@@ -45,19 +45,30 @@ class Settings(BaseSettings):
     KEYCLOAK_ALGORITHM: Literal["RS256"] = "RS256"
 
     KEYCLOAK_CLIENT_ID: str
+    KEYCLOAK_CLIENT_SECRET: SecretStr
     keycloak_token_url: str
     KEYCLOAK_LOGOUT_URL: str
 
     ACCESS_TOKEN_MAX_AGE: int = 300
     REFRESH_COOKIE_NAME: str = "adi_refresh_token"
     ACCESS_COOKIE_NAME: str = "adi_access_token"
+    
+    OAUTH_STATE_COOKIE: str = "adi_oauth_state"
+    PKCE_VERIFIER_COOKIE: str = "adi_pkce_verifier"
 
     ACCESS_COOKIE_PATH: str = "/api/v1"
     REFRESH_COOKIE_PATH: str = "/api/v1/auth"
 
+    FRONTEND_URL: str
+    KEYCLOAK_REDIRECT_URI: str
+
     @property
     def keycloak_issuer(self) -> str:
         return f"{self.KEYCLOAK_BASE_URL.rstrip('/')}/realms/{self.KEYCLOAK_REALM}"
+
+    @property
+    def keycloak_auth_url(self) -> str:
+        return f"{self.keycloak_issuer}/protocol/openid-connect/auth"
 
     @property
     def keycloak_jwks_url(self) -> str:

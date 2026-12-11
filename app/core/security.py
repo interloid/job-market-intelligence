@@ -115,11 +115,14 @@ class JWKSClient:
 
             return payload
 
-        except (jwt.PyJWTError, ValueError, TypeError):
+        except jwt.ExpiredSignatureError:
+            raise
+
+        except (jwt.PyJWTError, ValueError, TypeError) as exc:
             raise HTTPException(
                 status_code=status.HTTP_401_UNAUTHORIZED,
                 detail="Invalid or expired authentication token",
-            )
+            ) from exc
 
 
 jwks_client = JWKSClient()

@@ -4,13 +4,11 @@ from app.core.config import get_settings
 
 
 def _get_cookie_options() -> dict:
-    settings = get_settings()
 
     return {
         "httponly": True,
-        "secure": settings.APP_ENV == "production",
+        "secure": False,
         "samesite": "lax",
-        "domain": None,
     }
 
 
