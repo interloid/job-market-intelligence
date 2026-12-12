@@ -5,7 +5,7 @@ from uuid import UUID
 
 from fastapi import APIRouter, Depends, HTTPException, Query
 
-from app.api.dependencies import get_job_service
+from app.api.dependencies import get_job_service, require_roles
 from app.core.constants import (
     EmploymentTypeEnum,
     JobStatusEnum,
@@ -18,8 +18,7 @@ from app.schemas import CursorModel, CursorResponse, JobResponse
 from app.services.job_services import JobServices
 
 router = APIRouter(
-    prefix="/jobs",
-    tags=["Jobs"],
+    prefix="/jobs", tags=["Jobs"], dependencies=[Depends(require_roles("admin"))]
 )
 
 CURSOR_SCHEMAS: dict[str, type[CursorModel[Any, UUID]]] = {

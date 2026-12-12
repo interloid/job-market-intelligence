@@ -37,6 +37,58 @@ class Settings(BaseSettings):
     AWS_REGION: str
     S3_BUCKET_NAME: str
 
+    PREFECT_UI_API_URL: str
+
+    KEYCLOAK_BASE_URL: str = "https://auth.fieldops.shop"
+    KEYCLOAK_REALM: str = "adi"
+    KEYCLOAK_AUDIENCE: str = "adi-api"
+    KEYCLOAK_ALGORITHM: Literal["RS256"] = "RS256"
+
+    KEYCLOAK_CLIENT_ID: str
+    KEYCLOAK_CLIENT_SECRET: SecretStr
+    keycloak_token_url: str
+    KEYCLOAK_LOGOUT_URL: str
+
+    ACCESS_TOKEN_MAX_AGE: int = 300
+    REFRESH_COOKIE_NAME: str = "adi_refresh_token"
+    ACCESS_COOKIE_NAME: str = "adi_access_token"
+
+    OAUTH_STATE_COOKIE: str = "adi_oauth_state"
+    PKCE_VERIFIER_COOKIE: str = "adi_pkce_verifier"
+
+    ACCESS_COOKIE_PATH: str = "/api/v1"
+    # Frontend and API run on different sites in production, so auth cookies
+    # must be SameSite=None (which browsers only accept together with Secure).
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "none"
+    COOKIE_SECURE: bool = True
+    COOKIE_DOMAIN: str | None = None
+    REFRESH_COOKIE_PATH: str = "/api/v1/auth"
+
+    FRONTEND_URL: str
+    KEYCLOAK_REDIRECT_URI: str
+    
+    FE_URL: str
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.FRONTEND_URL.split(",")
+            if origin.strip()
+        ]
+
+    @property
+    def keycloak_issuer(self) -> str:
+        return f"{self.KEYCLOAK_BASE_URL.rstrip('/')}/realms/{self.KEYCLOAK_REALM}"
+
+    @property
+    def keycloak_auth_url(self) -> str:
+        return f"{self.keycloak_issuer}/protocol/openid-connect/auth"
+
+    @property
+    def keycloak_jwks_url(self) -> str:
+        return f"{self.keycloak_issuer}/protocol/openid-connect/certs"
+
     model_config = SettingsConfigDict(
         env_file=Path(__file__).resolve().parents[2] / ".env",
         env_file_encoding="utf-8",
