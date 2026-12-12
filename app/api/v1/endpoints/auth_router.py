@@ -6,7 +6,7 @@ from fastapi import APIRouter, Cookie, HTTPException, Query, Response, status
 from fastapi.responses import RedirectResponse
 
 from app.core.config import get_settings
-from app.core.cookies import clear_auth_cookies, set_auth_cookies
+from app.core.cookies import clear_auth_cookies, get_cookie_options, set_auth_cookies
 from app.services.auth_service import auth_service
 
 logger = logging.getLogger(__name__)
@@ -34,20 +34,16 @@ async def login():
         key=settings.OAUTH_STATE_COOKIE,
         value=state,
         max_age=3600,
-        httponly=True,
-        secure=True,
-        samesite="lax",
         path=settings.API_V1_PREFIX,
+        **get_cookie_options(),
     )
 
     response.set_cookie(
         key=settings.PKCE_VERIFIER_COOKIE,
         value=code_verifier,
         max_age=300,
-        httponly=True,
-        secure=True,
-        samesite="lax",
         path=settings.API_V1_PREFIX,
+        **get_cookie_options(),
     )
 
     return response
@@ -112,10 +108,12 @@ async def callback(
     response.delete_cookie(
         key=settings.OAUTH_STATE_COOKIE,
         path=settings.API_V1_PREFIX,
+        **get_cookie_options(),
     )
     response.delete_cookie(
         key=settings.PKCE_VERIFIER_COOKIE,
         path=settings.API_V1_PREFIX,
+        **get_cookie_options(),
     )
 
     return response

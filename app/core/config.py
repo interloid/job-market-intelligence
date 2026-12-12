@@ -57,10 +57,23 @@ class Settings(BaseSettings):
     PKCE_VERIFIER_COOKIE: str = "adi_pkce_verifier"
 
     ACCESS_COOKIE_PATH: str = "/api/v1"
+    # Frontend and API run on different sites in production, so auth cookies
+    # must be SameSite=None (which browsers only accept together with Secure).
+    COOKIE_SAMESITE: Literal["lax", "strict", "none"] = "none"
+    COOKIE_SECURE: bool = True
+    COOKIE_DOMAIN: str | None = None
     REFRESH_COOKIE_PATH: str = "/api/v1/auth"
 
     FRONTEND_URL: str
     KEYCLOAK_REDIRECT_URI: str
+
+    @property
+    def cors_origins(self) -> list[str]:
+        return [
+            origin.strip().rstrip("/")
+            for origin in self.FRONTEND_URL.split(",")
+            if origin.strip()
+        ]
 
     @property
     def keycloak_issuer(self) -> str:

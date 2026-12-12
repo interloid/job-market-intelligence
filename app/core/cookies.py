@@ -3,12 +3,14 @@ from fastapi import Response
 from app.core.config import get_settings
 
 
-def _get_cookie_options() -> dict:
+def get_cookie_options() -> dict:
+    settings = get_settings()
 
     return {
         "httponly": True,
-        "secure": True,
-        "samesite": "lax",
+        "secure": settings.COOKIE_SECURE,
+        "samesite": settings.COOKIE_SAMESITE,
+        "domain": settings.COOKIE_DOMAIN,
     }
 
 
@@ -20,7 +22,7 @@ def set_auth_cookies(
     refresh_max_age: int,
 ) -> None:
     settings = get_settings()
-    cookie_options = _get_cookie_options()
+    cookie_options = get_cookie_options()
 
     response.set_cookie(
         key=settings.ACCESS_COOKIE_NAME,
@@ -41,7 +43,7 @@ def set_auth_cookies(
 
 def clear_auth_cookies(response: Response) -> None:
     settings = get_settings()
-    cookie_options = _get_cookie_options()
+    cookie_options = get_cookie_options()
 
     response.delete_cookie(
         key=settings.ACCESS_COOKIE_NAME,

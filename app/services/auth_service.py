@@ -167,7 +167,7 @@ class AuthService:
 
         logout_data = {
             "client_id": settings.KEYCLOAK_CLIENT_ID,
-            "client_secret": settings.KEYCLOAK_CLIENT_SECRET,
+            "client_secret": settings.KEYCLOAK_CLIENT_SECRET.get_secret_value(),
             "refresh_token": refresh_token,
         }
 
