@@ -66,6 +66,8 @@ class Settings(BaseSettings):
 
     FRONTEND_URL: str
     KEYCLOAK_REDIRECT_URI: str
+    
+    FE_URL: str
 
     @property
     def cors_origins(self) -> list[str]:

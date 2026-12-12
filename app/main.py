@@ -34,7 +34,9 @@ app.add_middleware(LoggingMiddleware)
 
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=settings.cors_origins,
+    allow_origins=[
+        settings.FE_URL
+    ],
     allow_credentials=True,
     allow_methods=["*"],
     allow_headers=["*"],
